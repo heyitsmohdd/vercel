@@ -1,4 +1,3 @@
-// @ts-expect-error - FIXME: framework build is not exported
 import { build as nodeBuild } from '@vercel/node';
 import { generateNodeBuilderFunctions } from '@vercel/build-utils';
 

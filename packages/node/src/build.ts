@@ -37,7 +37,7 @@ import type {
   Files,
   Meta,
   Config,
-  BuildV3,
+  BuildOptions,
   NodeVersion,
   BuildResultV3,
 } from '@vercel/build-utils';
@@ -50,6 +50,16 @@ import {
   getRegExpFromMatchers,
   isEdgeRuntime,
 } from './utils';
+
+export interface NodeBuildOptions extends BuildOptions {
+  shim?: (handler: string) => string;
+  useWebApi?: boolean;
+  considerBuildCommand?: boolean;
+  entrypointCallback?: () => Promise<string>;
+  checks?: (project: { config: Config; isBun: boolean }) => void;
+}
+
+export type NodeBuild = (options: NodeBuildOptions) => Promise<BuildResultV3>;
 
 interface DownloadOptions {
   files: Files;
@@ -405,7 +415,7 @@ function getAWSLambdaHandler(entrypoint: string, config: Config) {
   return '';
 }
 
-export const build = async ({
+export const build: NodeBuild = async ({
   files,
   entrypoint,
   shim,
@@ -417,17 +427,7 @@ export const build = async ({
   considerBuildCommand = false,
   entrypointCallback,
   checks = () => {},
-}: Parameters<BuildV3>[0] & {
-  shim?: (handler: string) => string;
-  useWebApi?: boolean;
-  considerBuildCommand?: boolean;
-  /**
-   * This is called once any user build scripts have run so that the entrypoint can be detected
-   * from files that may have been created by the build script.
-   */
-  entrypointCallback?: () => Promise<string>;
-  checks?: (project: { config: Config; isBun: boolean }) => void;
-}): Promise<BuildResultV3> => {
+}: NodeBuildOptions): Promise<BuildResultV3> => {
   const baseDir = repoRootPath || workPath;
   const awsLambdaHandler = getAWSLambdaHandler(entrypoint, config);
 
